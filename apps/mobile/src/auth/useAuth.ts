@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 
-import { queryClient } from '@/api/queryClient';
+import { clearCache } from '@/api/queryClient';
 import { trainingLoaded, useTraining } from '@/training/useTraining';
 
 import { tokenSource } from './tokenSource';
@@ -27,7 +27,7 @@ export const useAuth = create<AuthState>((set) => ({
     // After an expired login someone else may sign in. They must not get or upload the previous user's data.
     if (useTraining.getState().owner !== subject) {
       useTraining.getState().reset(subject);
-      queryClient.clear();
+      await clearCache();
     }
     set({ status: 'signedIn' });
   },
@@ -35,6 +35,6 @@ export const useAuth = create<AuthState>((set) => ({
     await tokenSource.signOut();
     set({ status: 'signedOut' });
     useTraining.getState().reset(null);
-    queryClient.clear();
+    await clearCache();
   },
 }));

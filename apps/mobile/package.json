@@ -36,6 +36,8 @@
     "zustand": "^5.1.1"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
     "@types/react": "~19.3.0",
     "eslint": "^9.39.5",
     "eslint-config-expo": "~58.0.4",
@@ -48,9 +50,10 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "lint": "expo lint",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p e2e",
     "test": "vitest run",
-    "generate-api": "npx --yes openapi-typescript@7.13.0 ../api/openapi.json -o src/api/schema.d.ts"
+    "generate-api": "npx --yes openapi-typescript@7.13.0 ../api/openapi.json -o src/api/schema.d.ts",
+    "e2e": "playwright test"
   },
   "private": true
 }

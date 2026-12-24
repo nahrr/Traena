@@ -1,3 +1,5 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { createAsyncStoragePersister } from '@tanstack/query-async-storage-persister';
 import { QueryClient } from '@tanstack/react-query';
 
 const isRefusal = (error: Error) => 'status' in error && typeof error.status === 'number' && error.status < 500;
@@ -15,4 +17,12 @@ export const queryClient = new QueryClient({
     },
   },
 });
-export const persistMaxAge = cacheLifetimeMs;
+
+const persister = createAsyncStoragePersister({ storage: AsyncStorage, key: 'query-cache' });
+export const persistOptions = { persister, maxAge: cacheLifetimeMs, buster: 'v1' };
+
+/** Forgets the user's data. The saved copy goes too, because the persister only catches up a second later. */
+export async function clearCache() {
+  queryClient.clear();
+  await persister.removeClient();
+}

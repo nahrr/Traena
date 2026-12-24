@@ -1,6 +1,4 @@
 import { BarlowCondensed_600SemiBold, BarlowCondensed_700Bold, useFonts } from '@expo-google-fonts/barlow-condensed';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { createAsyncStoragePersister } from '@tanstack/query-async-storage-persister';
 import { focusManager } from '@tanstack/react-query';
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
@@ -9,15 +7,13 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { AppState, Platform, useColorScheme } from 'react-native';
 
-import { persistMaxAge, queryClient } from '@/api/queryClient';
+import { persistOptions, queryClient } from '@/api/queryClient';
 import { useAuth } from '@/auth/useAuth';
 import { useOutboxSync } from '@/training/useOutboxSync';
 import { font, isDarkScheme, useTheme } from '@/ui/theme';
 import { WebDialog } from '@/ui/WebDialog';
 
 SplashScreen.preventAutoHideAsync();
-
-const persister = createAsyncStoragePersister({ storage: AsyncStorage, key: 'query-cache' });
 
 export default function RootLayout() {
   const theme = useTheme();
@@ -51,7 +47,7 @@ export default function RootLayout() {
   }
 
   return (
-    <PersistQueryClientProvider client={queryClient} persistOptions={{ persister, maxAge: persistMaxAge, buster: 'v1' }}>
+    <PersistQueryClientProvider client={queryClient} persistOptions={persistOptions}>
       <ThemeProvider
         value={{
           ...base,
