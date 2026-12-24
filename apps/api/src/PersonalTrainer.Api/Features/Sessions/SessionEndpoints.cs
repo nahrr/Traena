@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Http.HttpResults;
-using PersonalTrainer.Api.Features.Workouts;
+using PersonalTrainer.Api.Features.Exercises;
 using PersonalTrainer.Api.Infrastructure;
 
 namespace PersonalTrainer.Api.Features.Sessions;
@@ -40,7 +40,7 @@ public static class SessionEndpoints
             await store.SaveAsync(await user.GetIdAsync(ct), id, request, ct) switch
             {
                 SaveResult.Saved => TypedResults.NoContent(),
-                SaveResult.UnknownExercise => WorkoutEndpoints.UnknownExercise(),
+                SaveResult.UnknownExercise => ExerciseEndpoints.UnknownExercise(),
                 _ => TypedResults.NotFound(),
             });
 

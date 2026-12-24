@@ -2,6 +2,7 @@ using Dapper;
 using Npgsql;
 using PersonalTrainer.Api.Features.Exercises;
 using PersonalTrainer.Api.Features.Workouts;
+using PersonalTrainer.Api.Infrastructure;
 
 namespace PersonalTrainer.Api.Features.Sessions;
 

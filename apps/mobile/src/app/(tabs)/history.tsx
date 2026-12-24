@@ -9,11 +9,13 @@ import { AppText, Button, Section, Placeholder } from '@/ui/components';
 import { confirm } from '@/ui/dialogs';
 import { formatDate, formatDuration, formatVolume, plural } from '@/ui/format';
 import { space } from '@/ui/theme';
+import { useRefresh } from '@/ui/useRefresh';
 
 export default function History() {
   const pending = useTraining((state) => state.pending);
-  const { data, error, isPending, isRefetching, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } =
+  const { data, error, isPending, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } =
     useInfiniteQuery(sessionsQuery);
+  const refresh = useRefresh(refetch);
   const sessions = data?.pages.flatMap((page) => page.items);
 
   return (
@@ -21,8 +23,7 @@ export default function History() {
       data={sessions}
       keyExtractor={(session) => session.id}
       contentContainerStyle={styles.page}
-      refreshing={isRefetching && !isFetchingNextPage}
-      onRefresh={refetch}
+      {...refresh}
       onEndReached={() => hasNextPage && !isFetchingNextPage && fetchNextPage()}
       ListHeaderComponent={
         pending.length > 0 ? (

@@ -68,7 +68,13 @@ if (app.Environment.IsDevelopment())
     DatabaseMigrator.Migrate(connectionString);
 }
 
-app.UseExceptionHandler();
+app.UseExceptionHandler(new ExceptionHandlerOptions
+{
+    // Postgres text cannot hold a null character, which is valid JSON.
+    StatusCodeSelector = exception => exception is PostgresException { SqlState: PostgresErrorCodes.CharacterNotInRepertoire }
+        ? StatusCodes.Status400BadRequest
+        : StatusCodes.Status500InternalServerError,
+});
 app.UseStatusCodePages();
 app.UseCors();
 app.UseAuthentication();

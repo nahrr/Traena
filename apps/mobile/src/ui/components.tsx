@@ -58,19 +58,14 @@ export function Section({ style, ...props }: ViewProps) {
 
 type ButtonProps = Omit<PressableProps, 'children' | 'style'> & {
   title: string;
-  kind?: 'primary' | 'highlight' | 'secondary' | 'danger';
+  kind?: 'primary' | 'secondary' | 'danger';
   busy?: boolean;
 };
 
 export function Button({ title, kind = 'primary', busy, disabled, ...props }: ButtonProps) {
   const theme = useTheme();
-  const color = {
-    primary: theme.onAccent,
-    highlight: theme.onHighlight,
-    secondary: theme.text,
-    danger: theme.danger,
-  }[kind];
-  const backgroundColor = { primary: theme.accent, highlight: theme.highlight, secondary: undefined, danger: undefined }[kind];
+  const color = { primary: theme.onAccent, secondary: theme.text, danger: theme.danger }[kind];
+  const backgroundColor = kind === 'primary' ? theme.accent : undefined;
   return (
     <Pressable
       accessibilityRole="button"

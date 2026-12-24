@@ -23,6 +23,12 @@ public sealed record SaveSessionRequest : IValidatableObject
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
+        // Postgres would store DateTime.MinValue as "-infinity".
+        if (StartedAt.Year < 1970)
+        {
+            yield return new ValidationResult("The start time is not valid.", [nameof(StartedAt)]);
+        }
+
         if (CompletedAt < StartedAt)
         {
             yield return new ValidationResult("A session cannot end before it starts.", [nameof(CompletedAt)]);

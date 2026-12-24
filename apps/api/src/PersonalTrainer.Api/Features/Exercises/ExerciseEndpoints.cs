@@ -29,4 +29,7 @@ public static class ExerciseEndpoints
                 ? TypedResults.Ok(progress)
                 : TypedResults.NotFound());
     }
+
+    public static ValidationProblem UnknownExercise() => TypedResults.ValidationProblem(
+        new Dictionary<string, string[]> { ["exercises"] = ["One or more exercises do not exist."] });
 }

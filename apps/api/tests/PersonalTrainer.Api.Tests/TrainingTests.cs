@@ -143,6 +143,8 @@ public sealed class TrainingTests(ApiFixture api)
     [InlineData("""{"name":"x","startedAt":"2026-01-01T10:00:00Z","completedAt":"2026-01-01T11:00:00Z","exercises":[{"exerciseId":"$id","sets":[{"reps":0,"weightKg":10}]}]}""")]
     [InlineData("""{"name":"x","startedAt":"2026-01-01T10:00:00Z","completedAt":"2026-01-01T11:00:00Z","exercises":[{"exerciseId":"$id","sets":[{"reps":5,"weightKg":-1}]}]}""")]
     [InlineData("""{"name":"x","startedAt":"2026-01-01T10:00:00Z","completedAt":"2026-01-01T11:00:00Z","exercises":[{"exerciseId":"00000000-0000-0000-0000-000000000000","sets":[{"reps":5,"weightKg":1}]}]}""")]
+    [InlineData("""{"name":"x\u0000","startedAt":"2026-01-01T10:00:00Z","completedAt":"2026-01-01T11:00:00Z","exercises":[{"exerciseId":"$id","sets":[{"reps":5,"weightKg":10}]}]}""")]
+    [InlineData("""{"name":"x","startedAt":"0001-01-01T00:00:00Z","completedAt":"2026-01-01T11:00:00Z","exercises":[{"exerciseId":"$id","sets":[{"reps":5,"weightKg":10}]}]}""")]
     [InlineData("{ not json")]
     public async Task Invalid_sessions_are_rejected(string body)
     {

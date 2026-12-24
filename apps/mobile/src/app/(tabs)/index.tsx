@@ -10,13 +10,15 @@ import { AppText, Button, Section, Placeholder } from '@/ui/components';
 import { showError } from '@/ui/dialogs';
 import { formatDate, plural } from '@/ui/format';
 import { radius, space, useTheme } from '@/ui/theme';
+import { useRefresh } from '@/ui/useRefresh';
 
 const maxPrefetched = 20;
 
 export default function Train() {
   const theme = useTheme();
   const client = useQueryClient();
-  const { data: workouts, error, isPending, isRefetching, refetch } = useQuery(workoutsQuery);
+  const { data: workouts, error, isPending, refetch } = useQuery(workoutsQuery);
+  const refresh = useRefresh(refetch);
   const { active, start } = useTraining();
   const [startingId, setStartingId] = useState<string | null>(null);
 
@@ -54,8 +56,7 @@ export default function Train() {
       data={workouts}
       keyExtractor={(workout) => workout.id}
       contentContainerStyle={styles.page}
-      refreshing={isRefetching}
-      onRefresh={refetch}
+      {...refresh}
       ListHeaderComponent={
         active ? (
           <View style={[styles.active, { backgroundColor: theme.highlight }]}>

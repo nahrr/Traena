@@ -9,7 +9,7 @@ export interface PendingSession {
 }
 
 /** Refusals that will not change on retry. Login, rate limit and server errors are temporary. */
-export const isPermanentFailure = (status: number) =>
+const isPermanentFailure = (status: number) =>
   status >= 400 && status < 500 && ![401, 403, 408, 429].includes(status);
 
 export interface SendResult {

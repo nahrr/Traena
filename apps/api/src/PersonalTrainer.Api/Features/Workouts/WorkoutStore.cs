@@ -1,10 +1,9 @@
 using Dapper;
 using Npgsql;
 using PersonalTrainer.Api.Features.Exercises;
+using PersonalTrainer.Api.Infrastructure;
 
 namespace PersonalTrainer.Api.Features.Workouts;
-
-public enum SaveResult { Saved, NotFound, UnknownExercise }
 
 public sealed class WorkoutStore(NpgsqlDataSource db)
 {

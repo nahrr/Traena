@@ -10,18 +10,14 @@ type Schemas = components['schemas'];
 export type Exercise = Schemas['ExerciseResponse'];
 export type ExerciseProgress = Schemas['ExerciseProgressResponse'];
 export type MuscleGroup = Schemas['MuscleGroup'];
-export type ProgressPoint = Schemas['ProgressPoint'];
 export type SaveExerciseRequest = Schemas['SaveExerciseRequest'];
 export type SaveSessionRequest = Schemas['SaveSessionRequest'];
 export type SaveWorkoutRequest = Schemas['SaveWorkoutRequest'];
-export type Session = Schemas['SessionResponse'];
-export type SessionSummary = Schemas['SessionSummary'];
 export type Workout = Schemas['WorkoutResponse'];
-export type WorkoutSummary = Schemas['WorkoutSummary'];
 
 const requestTimeoutMs = 15_000;
 
-export class ApiError extends Error {
+class ApiError extends Error {
   constructor(
     readonly status: number,
     message: string,
