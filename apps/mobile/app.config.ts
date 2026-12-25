@@ -1,14 +1,14 @@
 import type { ExpoConfig } from 'expo/config';
 
-const applicationId = 'com.nahrr.personaltrainer';
+const applicationId = 'com.nahrr.traena';
 
 const config: ExpoConfig = {
-  name: 'Personal Trainer',
-  slug: 'personal-trainer',
+  name: 'Traena',
+  slug: 'traena',
   version: '0.1.0',
   orientation: 'portrait',
   icon: './assets/images/icon.png',
-  scheme: 'personaltrainer',
+  scheme: 'traena',
   userInterfaceStyle: 'automatic',
   ios: { bundleIdentifier: applicationId, icon: './assets/expo.icon' },
   android: {
@@ -32,7 +32,7 @@ const config: ExpoConfig = {
     [
       'react-native-auth0',
       // The native build needs some domain, even when only the development token is used.
-      { domain: process.env.EXPO_PUBLIC_AUTH0_DOMAIN || 'auth0.invalid', customScheme: 'personaltrainer' },
+      { domain: process.env.EXPO_PUBLIC_AUTH0_DOMAIN || 'auth0.invalid', customScheme: 'traena' },
     ],
   ],
   experiments: { typedRoutes: true, reactCompiler: true },

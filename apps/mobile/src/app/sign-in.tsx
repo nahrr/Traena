@@ -21,7 +21,7 @@ export default function SignIn() {
   return (
     <SafeAreaView style={styles.page}>
       <AppText size="title" accessibilityRole="header">
-        Personal Trainer
+        Traena
       </AppText>
       <AppText muted>Plan your workouts, log every set and see your lifts improve.</AppText>
       <Button title="Sign in or create account" busy={busy} onPress={submit} />

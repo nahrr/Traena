@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/Traena.Api/Traena.Api.csproj" />
+  <Project Path="tests/Traena.Api.Tests/Traena.Api.Tests.csproj" />
+</Solution>

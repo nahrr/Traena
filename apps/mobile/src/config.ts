@@ -10,7 +10,7 @@ export const apiUrl = required('EXPO_PUBLIC_API_URL', process.env.EXPO_PUBLIC_AP
 /** Only ever set in development builds, so a release cannot ship with a built-in login. */
 export const devToken = __DEV__ ? process.env.EXPO_PUBLIC_DEV_TOKEN || null : null;
 
-export const auth0Scheme = 'personaltrainer';
+export const auth0Scheme = 'traena';
 
 export function getAuth0Config() {
   return {

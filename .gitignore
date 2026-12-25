@@ -1,3 +1,27 @@
+# apps/mobile has its own .gitignore for Node and Expo.
+
+# Secrets and local settings. Only the empty .env.example files belong in git.
+.env
+.env.*
+!.env.example
+appsettings.*.local.json
+secrets.json
+credentials.json
+google-services.json
+GoogleService-Info.plist
+*.pem
+*.key
+*.p8
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.mobileprovision
+
+# Database dumps
+*.dump
+*.bak
+
 # .NET
 bin/
 obj/
@@ -5,16 +29,12 @@ artifacts/
 TestResults/
 *.user
 
+# Logs
+*.log
+
 # Editors and operating systems
 .vs/
 .idea/
 .vscode/
 .DS_Store
-
-# Local settings and secrets
-.env
-.env.local
-.env.*.local
-appsettings.*.local.json
-
-# apps/mobile has its own .gitignore for Node and Expo.
+Thumbs.db

@@ -5,7 +5,7 @@ import path from 'node:path';
 import { type APIRequestContext, expect, type Page, test as base } from '@playwright/test';
 
 const apiUrl = 'http://localhost:5080';
-const apiProject = path.resolve(__dirname, '../../api/src/PersonalTrainer.Api');
+const apiProject = path.resolve(__dirname, '../../api/src/Traena.Api');
 
 function createToken(): string {
   return execFileSync(

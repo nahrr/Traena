@@ -1,6 +1,22 @@
-# Personal Trainer
+# Traena
 
-Plan workouts, log every set and follow your progress. Each person has a private account.
+A training log for your phone. Plan your workouts, log each set with one tap and see your progress over time.
+
+<p>
+  <img src="docs/train.png" width="240" alt="List of planned workouts">
+  <img src="docs/workout.png" width="240" alt="Logging bench press sets, with a rest timer">
+  <img src="docs/progress.png" width="240" alt="Bench press progress with estimated one-rep max">
+</p>
+
+- **Plan** workouts from a built-in exercise list, or add your own exercises.
+- **Log** sets that start from what you lifted last time, with a rest timer between them.
+- **Train offline.** Every set is saved on the phone at once, and finished workouts upload when you are online.
+- **Follow** your heaviest set, volume and estimated one-rep max for each exercise.
+- **Private accounts.** Nobody else sees your training, and you can delete all of it in the app.
+
+Traena is in early development and is not in the app stores yet. It covers strength training today.
+
+## What is in here
 
 | Path | What |
 |---|---|
@@ -14,7 +30,7 @@ You need the .NET 10 SDK, Node 26 and Docker.
 ```sh
 docker compose up -d --wait
 
-cd apps/api/src/PersonalTrainer.Api
+cd apps/api/src/Traena.Api
 dotnet user-jwts create --audience http://localhost:5080 --valid-for 90d --output token   # development login
 dotnet run                                                                                # http://localhost:5080
 ```
@@ -38,8 +54,8 @@ Real logins need native code, so they work in a development or release build but
 1. Create an **API**. Its identifier is the audience. Turn on **Allow Offline Access**.
 2. Create a **Native** application, and turn on **Refresh Token Rotation**.
 3. Add both of these to its allowed callback URLs and its allowed logout URLs:
-   - `personaltrainer://YOUR_DOMAIN/ios/com.nahrr.personaltrainer/callback`
-   - `personaltrainer://YOUR_DOMAIN/android/com.nahrr.personaltrainer/callback`
+   - `traena://YOUR_DOMAIN/ios/com.nahrr.traena/callback`
+   - `traena://YOUR_DOMAIN/android/com.nahrr.traena/callback`
 4. Fill in the `EXPO_PUBLIC_AUTH0_*` values, clear `EXPO_PUBLIC_DEV_TOKEN`, and make a build with
    `npx eas-cli@latest build --profile development`, `npx expo run:android` or `npx expo run:ios`.
 
@@ -57,11 +73,20 @@ Real logins need native code, so they work in a development or release build but
 Run the image with the argument `migrate` before each release. The API itself then only needs read and write rights,
 not the right to change tables. Put HTTPS in front of it. Health checks are `/health/live` and `/health/ready`.
 
+## Secrets
+
+No secrets belong in this repo. The only password in it, `postgres`, is for the local database.
+
+- **App settings** go in `apps/mobile/.env.local`, which git ignores. Everything named `EXPO_PUBLIC_` is built into the
+  app where anyone can read it, so never put a secret there. The Auth0 domain, client ID and audience are not secret.
+- **The development signing key** is kept by `dotnet user-jwts` outside the repo.
+- **In production**, give the API its database connection string as an environment variable from your host's secret store.
+
 ## Tests
 
 | Tests | What they cover | Run |
 |---|---|---|
-| **API** (`apps/api/tests`) | Every endpoint against a real Postgres: login, access between users, validation, progress numbers | `dotnet run --project tests/PersonalTrainer.Api.Tests` in `apps/api` |
+| **API** (`apps/api/tests`) | Every endpoint against a real Postgres: login, access between users, validation, progress numbers | `dotnet run --project tests/Traena.Api.Tests` in `apps/api` |
 | **Logic** (`src/**/*.test.ts`) | Logging sets, number input, uploading later | `npm test` in `apps/mobile` |
 | **End to end** (`apps/mobile/e2e`) | The app in a phone-sized browser with the real API: training offline, restarts, progress, deleting data | `npm run e2e` in `apps/mobile` |
 

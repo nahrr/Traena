@@ -21,11 +21,12 @@ test('the workout form explains what is missing', async ({ app, page }) => {
 });
 
 test('a new exercise can be created and used', async ({ app, page }) => {
-  await page.goto('/exercise/new');
+  await page.goto('/exercises');
+  await app.button('New exercise').click();
   await page.getByLabel('Name', { exact: true }).fill('Sled Push');
   await page.getByRole('radio', { name: 'Legs' }).click();
   await app.button('Save exercise').click();
-  await page.goto('/exercises');
+  await expect(app.button('Save exercise')).toBeHidden();
   await page.getByLabel('Search exercises').fill('sled');
   await expect(page.getByText('Legs · Yours')).toBeVisible();
 });

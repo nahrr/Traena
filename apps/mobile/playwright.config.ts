@@ -20,7 +20,7 @@ export default defineConfig({
     {
       // Creating a token also creates the signing key, which the API reads when it starts.
       command: 'dotnet user-jwts create --audience http://localhost:5080 --output token > /dev/null && dotnet run',
-      cwd: '../api/src/PersonalTrainer.Api',
+      cwd: '../api/src/Traena.Api',
       url: 'http://localhost:5080/health/ready',
       reuseExistingServer: !isCI,
       timeout: 120_000,

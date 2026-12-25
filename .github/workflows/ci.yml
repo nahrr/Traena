@@ -29,7 +29,7 @@ jobs:
       - run: dotnet format --no-restore --verify-no-changes
       - run: dotnet build --no-restore -c Release
       # Starts Postgres in a container.
-      - run: dotnet run --project tests/PersonalTrainer.Api.Tests --no-build -c Release
+      - run: dotnet run --project tests/Traena.Api.Tests --no-build -c Release
       - run: docker build .
 
   mobile:
