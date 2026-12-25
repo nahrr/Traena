@@ -10,7 +10,7 @@ public sealed class WorkoutStore(NpgsqlDataSource db)
     private sealed record WorkoutRow(Guid Id, string Name, string? Notes);
     private sealed record ExerciseRow(
         Guid ExerciseId, string Name, int TargetSets, int TargetReps, decimal? TargetWeightKg, int RestSeconds);
-    private sealed record LastSetRow(Guid ExerciseId, int Reps, decimal WeightKg);
+    private sealed record LastSetRow(Guid ExerciseId, int ExercisePosition, int Reps, decimal WeightKg);
 
     public async Task<IReadOnlyList<WorkoutSummary>> ListAsync(Guid userId, CancellationToken ct)
     {
@@ -42,7 +42,7 @@ public sealed class WorkoutStore(NpgsqlDataSource db)
             where w.id = @id and w.owner_id = @userId
             order by we.position;
 
-            select ss.exercise_id, ss.reps, ss.weight_kg
+            select ss.exercise_id, ss.exercise_position, ss.reps, ss.weight_kg
             from (select distinct exercise_id from workout_exercises where workout_id = @id) used
             cross join lateral (
                 select s.id from sessions s
@@ -63,10 +63,21 @@ public sealed class WorkoutStore(NpgsqlDataSource db)
 
         var exercises = (await results.ReadAsync<ExerciseRow>()).AsList();
         var lastSets = (await results.ReadAsync<LastSetRow>())
-            .ToLookup(row => row.ExerciseId, row => new PerformedSet(row.Reps, row.WeightKg));
+            .GroupBy(row => (row.ExerciseId, row.ExercisePosition), row => new PerformedSet(row.Reps, row.WeightKg))
+            .ToLookup(sets => sets.Key.ExerciseId, sets => sets.ToArray());
+
+        // An exercise can be in a workout twice, such as heavy and then light. Each use continues from its own
+        // sets last time, or from the closest earlier use when there were fewer of them.
+        var timesUsed = new Dictionary<Guid, int>();
+        PerformedSet[] TakeLastSets(Guid exerciseId)
+        {
+            var use = timesUsed.GetValueOrDefault(exerciseId);
+            timesUsed[exerciseId] = use + 1;
+            return lastSets[exerciseId].Take(use + 1).LastOrDefault() ?? [];
+        }
 
         return new WorkoutResponse(workout.Id, workout.Name, workout.Notes, [.. exercises.Select(e => new WorkoutExerciseResponse(
-            e.ExerciseId, e.Name, e.TargetSets, e.TargetReps, e.TargetWeightKg, e.RestSeconds, [.. lastSets[e.ExerciseId]]))]);
+            e.ExerciseId, e.Name, e.TargetSets, e.TargetReps, e.TargetWeightKg, e.RestSeconds, TakeLastSets(e.ExerciseId)))]);
     }
 
     public Task<SaveResult> CreateAsync(Guid userId, Guid id, SaveWorkoutRequest request, CancellationToken ct) =>

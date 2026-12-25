@@ -19,16 +19,21 @@ export interface SendResult {
 
 /**
  * Sends sessions oldest first and stops at the first temporary failure. The id is chosen on the
- * phone and saving is a replace, so sending one again after a lost reply is safe.
+ * phone and saving is a replace, so sending one again after a lost reply is safe. It also stops when
+ * someone else signs in, or the rest would go to their account.
  */
 export async function sendPending(
   pending: PendingSession[],
   send: (session: PendingSession) => Promise<unknown>,
+  isSameUser: () => boolean,
 ): Promise<SendResult> {
   const result: SendResult = { sent: [], rejected: {} };
   for (const session of pending) {
     if (session.rejection) {
       continue;
+    }
+    if (!isSameUser()) {
+      break;
     }
     try {
       await send(session);

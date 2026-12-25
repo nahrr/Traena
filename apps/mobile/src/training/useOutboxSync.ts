@@ -28,13 +28,11 @@ export function useOutboxSync() {
       running = true;
       try {
         const { owner, pending } = useTraining.getState();
-        const result = await sendPending(pending, async ({ id, body }) => {
-          // Someone else may have signed in since the last one was sent, and it would go to their account.
-          if (useTraining.getState().owner !== owner) {
-            throw new Error('The user changed.');
-          }
-          await unwrap(api.PUT('/v1/sessions/{id}', { params: { path: { id } }, body }));
-        });
+        const result = await sendPending(
+          pending,
+          ({ id, body }) => unwrap(api.PUT('/v1/sessions/{id}', { params: { path: { id } }, body })),
+          () => useTraining.getState().owner === owner,
+        );
         useTraining.getState().applySendResult(result);
         if (result.sent.length > 0) {
           await invalidateTraining(client);

@@ -52,5 +52,13 @@
     "generate-api": "npx --yes openapi-typescript@7.13.0 ../api/openapi.json -o src/api/schema.d.ts",
     "e2e": "playwright test"
   },
-  "private": true
+  "private": true,
+  "overrides": {
+    "react-native-svg": {
+      "css-select": "^7.0.0"
+    },
+    "@expo/fingerprint": {
+      "minimatch": "^11.0.22"
+    }
+  }
 }

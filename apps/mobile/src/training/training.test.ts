@@ -138,17 +138,26 @@ describe('outbox', () => {
 
   it('stops at a temporary failure and keeps the rest', async () => {
     const send = vi.fn().mockResolvedValueOnce(undefined).mockRejectedValueOnce(failure());
-    expect(await sendPending(pending, send)).toEqual({ sent: ['a'], rejected: {} });
+    expect(await sendPending(pending, send, () => true)).toEqual({ sent: ['a'], rejected: {} });
     expect(send).toHaveBeenCalledTimes(2);
   });
 
   it('sets aside a refused session and continues', async () => {
     const send = vi.fn().mockRejectedValueOnce(failure(400)).mockResolvedValue(undefined);
-    expect(await sendPending(pending, send)).toEqual({ sent: ['b', 'c'], rejected: { a: 'failed' } });
+    expect(await sendPending(pending, send, () => true)).toEqual({ sent: ['b', 'c'], rejected: { a: 'failed' } });
+  });
+
+  it('stops when another user signs in between two sessions', async () => {
+    let sameUser = true;
+    const send = vi.fn().mockImplementation(async () => {
+      sameUser = false;
+    });
+    expect(await sendPending(pending, send, () => sameUser)).toEqual({ sent: ['a'], rejected: {} });
+    expect(send).toHaveBeenCalledTimes(1);
   });
 
   it.each([401, 429, 503])('treats %i as temporary', async (status) => {
     const send = vi.fn().mockRejectedValue(failure(status));
-    expect(await sendPending(pending, send)).toEqual({ sent: [], rejected: {} });
+    expect(await sendPending(pending, send, () => true)).toEqual({ sent: [], rejected: {} });
   });
 });

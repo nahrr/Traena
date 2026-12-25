@@ -123,6 +123,32 @@ public sealed class TrainingTests(ApiFixture api)
     }
 
     [Fact]
+    public async Task An_exercise_used_twice_keeps_separate_last_sets()
+    {
+        using var client = api.CreateNewUser();
+        var bench = await ApiFixture.GetBuiltInExerciseAsync(client);
+        var workoutUrl = (await client.PostAsJsonAsync("/v1/workouts", Payloads.Workout(bench.Id, bench.Id, bench.Id), Ct)).Headers.Location!.ToString();
+        var session = new
+        {
+            name = "Push day",
+            startedAt = Payloads.Start,
+            completedAt = Payloads.Start.AddHours(1),
+            exercises = new[]
+            {
+                new { exerciseId = bench.Id, sets = new[] { new { reps = 3, weightKg = 100m } } },
+                new { exerciseId = bench.Id, sets = new[] { new { reps = 12, weightKg = 60m } } },
+            },
+        };
+        (await client.PutAsJsonAsync($"/v1/sessions/{Guid.CreateVersion7()}", session, Ct)).EnsureSuccessStatusCode();
+
+        // The third has no counterpart last time, so it starts from the closest one.
+        var workout = await GetAsync<WorkoutResponse>(client, workoutUrl);
+        Assert.Equal(
+            [new PerformedSet(3, 100m), new PerformedSet(12, 60m), new PerformedSet(12, 60m)],
+            workout.Exercises.Select(e => Assert.Single(e.LastSets)));
+    }
+
+    [Fact]
     public async Task Progress_is_empty_before_the_first_session()
     {
         using var client = api.CreateNewUser();
