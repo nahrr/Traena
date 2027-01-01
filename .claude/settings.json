@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(dotnet restore)",
+      "Bash(dotnet build *)",
+      "Bash(dotnet format *)",
+      "Bash(dotnet run --project tests/Traena.Api.Tests *)",
+      "Bash(UPDATE_OPENAPI=1 dotnet run --project tests/Traena.Api.Tests *)",
+      "Bash(docker compose up -d --wait)",
+      "Bash(npm ci)",
+      "Bash(npm test *)",
+      "Bash(npm run typecheck)",
+      "Bash(npm run lint)",
+      "Bash(npm run generate-api)",
+      "Bash(npm run e2e *)"
+    ],
+    "deny": [
+      "Read(**/.env.local)",
+      "Edit(/apps/api/openapi.json)",
+      "Edit(/apps/mobile/src/api/schema.d.ts)"
+    ]
+  }
+}
