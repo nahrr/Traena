@@ -38,3 +38,7 @@ TestResults/
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Personal Claude settings
+.claude/settings.local.json
+CLAUDE.local.md
